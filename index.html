@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>今晚吃什么 · 随机推荐</title>
+<meta name="description" content="大学生今晚吃什么随机推荐，告别选择困难，省钱、管饱、不纠结。" />
+<style>
+  /* ===== 主题配色：浅色、清新、暖橙开胃 ===== */
+  :root {
+    --bg-1: #fff8f0;
+    --bg-2: #f0faf3;
+    --ink: #2f3a36;
+    --muted: #7f8d87;
+    --card: #ffffff;
+    --primary: #ff7a55;
+    --primary-2: #ff5470;
+    --accent: #2f9e6e;
+    --line: #eef1ee;
+    --shadow: 0 12px 32px rgba(60, 85, 70, .10);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 100%);
+    min-height: 100vh;
+    line-height: 1.6;
+    padding: 24px 16px 56px;
+  }
+
+  .container { max-width: 520px; margin: 0 auto; }
+
+  /* ===== 头部 ===== */
+  header { text-align: center; margin: 8px 0 24px; }
+  header h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: 1px; }
+  header p { color: var(--muted); margin: 0; font-size: 15px; }
+
+  /* ===== 结果卡片 ===== */
+  .result-card {
+    background: var(--card);
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    min-height: 230px;
+    padding: 30px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    margin-bottom: 22px;
+  }
+  .placeholder { color: var(--muted); }
+  .placeholder .face { font-size: 56px; line-height: 1; display: block; margin-bottom: 12px; }
+  .placeholder p { margin: 0; font-size: 16px; }
+
+  .result-content { text-align: center; }
+  @keyframes pop {
+    from { transform: scale(.9); opacity: 0; }
+    to   { transform: scale(1); opacity: 1; }
+  }
+  .result-content.pop { animation: pop .3s ease-out; }
+  .dish-emoji { font-size: 60px; line-height: 1; display: block; }
+  .dish-name {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 14px 0 8px;
+    color: var(--primary-2);
+    letter-spacing: 1px;
+  }
+  .dish-reason { font-size: 16px; color: var(--muted); max-width: 340px; margin: 0 auto; }
+
+  /* ===== 主按钮 ===== */
+  .decide-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    border-radius: 18px;
+    padding: 20px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--primary), var(--primary-2));
+    box-shadow: 0 10px 24px rgba(255, 100, 100, .32);
+    transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+  }
+  .decide-btn:hover { filter: brightness(1.05); }
+  .decide-btn:active { transform: scale(.98); box-shadow: 0 6px 14px rgba(255, 100, 100, .28); }
+  .decide-btn:focus-visible { outline: 3px solid rgba(255,120,85,.5); outline-offset: 3px; }
+
+  /* ===== 选项管理 ===== */
+  .manage {
+    margin-top: 30px;
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 20px;
+  }
+  .manage h2 { font-size: 18px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    background: #eaf7f0; color: var(--accent);
+    font-size: 13px; font-weight: 700;
+    padding: 2px 10px; border-radius: 999px;
+  }
+
+  .option-list { list-style: none; margin: 0 0 16px; padding: 0; }
+  .option {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  .option:last-child { border-bottom: none; }
+  .opt-name { font-size: 16px; }
+  .del {
+    border: none; background: #fff0ee; color: #e0503f;
+    font-size: 14px; padding: 7px 14px; border-radius: 999px;
+    cursor: pointer; transition: background .12s ease;
+  }
+  .del:hover { background: #ffe0da; }
+  .empty { color: var(--muted); font-size: 15px; padding: 12px 4px; }
+
+  .add-row { display: flex; flex-direction: column; gap: 10px; }
+  .add-row input {
+    width: 100%;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 16px;
+    color: var(--ink);
+    background: #fcfdfc;
+    outline: none;
+    transition: border-color .12s ease;
+  }
+  .add-row input:focus { border-color: var(--primary); }
+  .add-row input::placeholder { color: #b3bdb8; }
+
+  .add-btn {
+    border: none; border-radius: 14px; padding: 14px;
+    font-size: 16px; font-weight: 700; color: #fff;
+    background: var(--accent); cursor: pointer;
+    transition: filter .12s ease, transform .12s ease;
+  }
+  .add-btn:hover { filter: brightness(1.05); }
+  .add-btn:active { transform: scale(.98); }
+
+  .reset-btn {
+    display: block; margin: 16px auto 0;
+    border: none; background: none; color: var(--muted);
+    font-size: 14px; text-decoration: underline; cursor: pointer;
+  }
+  .reset-btn:hover { color: var(--ink); }
+
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 26px; }
+
+  /* ===== 大屏适配：保持居中的窄栏，观感一致 ===== */
+  @media (min-width: 600px) {
+    body { padding-top: 40px; }
+    header h1 { font-size: 34px; }
+    .result-card { min-height: 250px; padding: 38px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🍚 今晚吃什么？</h1>
+      <p>别纠结啦，交给命运来决定</p>
+    </header>
+
+    <main>
+      <!-- 结果展示区 -->
+      <section class="result-card" aria-live="polite">
+        <div class="placeholder" id="placeholder">
+          <span class="face">🤔</span>
+          <p>还没想好？点下面的大按钮试试</p>
+        </div>
+        <div class="result-content" id="resultContent" hidden>
+          <span class="dish-emoji" id="dishEmoji">🍜</span>
+          <div class="dish-name" id="dishName"></div>
+          <p class="dish-reason" id="dishReason"></p>
+        </div>
+      </section>
+
+      <!-- 决定按钮 -->
+      <button class="decide-btn" id="decideBtn" type="button">帮我决定</button>
+
+      <!-- 选项管理 -->
+      <section class="manage">
+        <h2>我的晚饭选项 <span class="badge" id="count">0</span></h2>
+        <ul class="option-list" id="optionList"></ul>
+
+        <div class="add-row">
+          <input id="newName" type="text" maxlength="20"
+                 placeholder="菜名，比如：螺蛳粉" aria-label="新选项菜名" />
+          <input id="newReason" type="text" maxlength="40"
+                 placeholder="推荐理由（可不填）" aria-label="新选项推荐理由" />
+          <button class="add-btn" id="addBtn" type="button">＋ 添加选项</button>
+        </div>
+
+        <button class="reset-btn" id="resetBtn" type="button">恢复默认选项</button>
+      </section>
+    </main>
+
+    <footer>省钱 · 管饱 · 不纠结 —— 专为干饭人打造</footer>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== 预设选项：便宜、顶饱、适合学生 ===== */
+  var PRESETS = [
+    { emoji: '🍜', name: '兰州拉面',   reason: '清汤配牛肉，暖胃又顶饱，经典永不出错' },
+    { emoji: '🍛', name: '盖浇饭',     reason: '荤素一盘端，性价比天花板' },
+    { emoji: '🌶️', name: '螺蛳粉',      reason: '酸辣鲜香，一碗上头，越吃越开心' },
+    { emoji: '🥟', name: '沙县小吃',   reason: '拌面加蒸饺，穷鬼套餐的快乐谁懂' },
+    { emoji: '🍲', name: '麻辣烫',     reason: '想吃什么自己挑，热气腾腾超治愈' },
+    { emoji: '🍗', name: '黄焖鸡米饭', reason: '酱香浓郁，汤汁拌饭能干两碗' },
+    { emoji: '🥠', name: '包子配豆浆', reason: '皮薄馅大，便宜管饱的经典组合' },
+    { emoji: '🍚', name: '蛋炒饭',     reason: '粒粒分明，剩饭的华丽变身' },
+    { emoji: '🥣', name: '粥配小菜',   reason: '清淡养胃，给肠胃放个假' },
+    { emoji: '🥞', name: '煎饼果子',   reason: '酥脆管饱，边走边吃的快乐' },
+    { emoji: '🥟', name: '水饺',       reason: '蘸点醋，一口一个像回家' },
+    { emoji: '🍝', name: '重庆小面',   reason: '麻辣鲜香，十块钱吃到扶墙出' }
+  ];
+
+  var STORAGE_KEY = 'tonight-dinner-options-v1';
+
+  /* ===== DOM 引用 ===== */
+  var elDecide      = document.getElementById('decideBtn');
+  var elPlaceholder = document.getElementById('placeholder');
+  var elContent     = document.getElementById('resultContent');
+  var elEmoji       = document.getElementById('dishEmoji');
+  var elName        = document.getElementById('dishName');
+  var elReason      = document.getElementById('dishReason');
+  var elList        = document.getElementById('optionList');
+  var elCount       = document.getElementById('count');
+  var elNewName     = document.getElementById('newName');
+  var elNewReason   = document.getElementById('newReason');
+  var elAdd         = document.getElementById('addBtn');
+  var elReset       = document.getElementById('resetBtn');
+
+  /* ===== 工具函数 ===== */
+  function uid() {
+    return 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
+
+  function makePresets() {
+    return PRESETS.map(function (o) {
+      return { id: uid(), emoji: o.emoji, name: o.name, reason: o.reason };
+    });
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr;
+      }
+    } catch (e) { /* localStorage 不可用时直接用预设 */ }
+    return makePresets();
+  }
+
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(options)); } catch (e) {}
+  }
+
+  var options = load();
+  var currentId = null;
+
+  /* ===== 渲染选项列表 ===== */
+  function renderList() {
+    elList.innerHTML = '';
+
+    if (!options.length) {
+      var li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = '还没有选项，在下面添加几个吧～';
+      elList.appendChild(li);
+    } else {
+      options.forEach(function (o) {
+        var li = document.createElement('li');
+        li.className = 'option';
+
+        var name = document.createElement('span');
+        name.className = 'opt-name';
+        name.textContent = (o.emoji || '🍽️') + '  ' + o.name;
+
+        var del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'del';
+        del.textContent = '删除';
+        del.setAttribute('aria-label', '删除 ' + o.name);
+        del.addEventListener('click', function () { removeOption(o.id); });
+
+        li.appendChild(name);
+        li.appendChild(del);
+        elList.appendChild(li);
+      });
+    }
+    elCount.textContent = options.length;
+  }
+
+  /* ===== 展示结果 ===== */
+  function showResult(o) {
+    elPlaceholder.hidden = true;
+    elContent.hidden = false;
+    elContent.classList.remove('pop');
+    void elContent.offsetWidth; /* 重排以重新触发动画 */
+    elContent.classList.add('pop');
+    elEmoji.textContent = o.emoji || '🍽️';
+    elName.textContent = o.name;
+    elReason.textContent = o.reason;
+    elDecide.textContent = '再换一个';
+  }
+
+  function clearResult() {
+    currentId = null;
+    elContent.hidden = true;
+    elPlaceholder.hidden = false;
+    elDecide.textContent = '帮我决定';
+  }
+
+  /* ===== 随机抽取（尽量避免连着抽到同一个） ===== */
+  function decide() {
+    if (!options.length) {
+      alert('先在下面添加几个晚饭选项吧～');
+      return;
+    }
+    var idx;
+    do {
+      idx = Math.floor(Math.random() * options.length);
+    } while (options.length > 1 && options[idx].id === currentId);
+
+    currentId = options[idx].id;
+    showResult(options[idx]);
+  }
+
+  /* ===== 增 / 删 / 重置 ===== */
+  function addOption() {
+    var name = elNewName.value.trim();
+    var reason = elNewReason.value.trim();
+    if (!name) {
+      elNewName.placeholder = '先写个菜名吧，比如：螺蛳粉';
+      elNewName.focus();
+      return;
+    }
+    options.push({
+      id: uid(),
+      emoji: '🍽️',
+      name: name,
+      reason: reason || '自己加的，今天就想吃这个，管饱又开心！'
+    });
+    save();
+    elNewName.value = '';
+    elNewReason.value = '';
+    clearResult();
+    renderList();
+  }
+
+  function removeOption(id) {
+    options = options.filter(function (o) { return o.id !== id; });
+    save();
+    clearResult();
+    renderList();
+  }
+
+  function resetOptions() {
+    if (!confirm('恢复默认选项？你添加和删除的记录会被清除。')) return;
+    options = makePresets();
+    save();
+    clearResult();
+    renderList();
+  }
+
+  /* ===== 事件绑定 ===== */
+  elDecide.addEventListener('click', decide);
+  elAdd.addEventListener('click', addOption);
+  elReset.addEventListener('click', resetOptions);
+  elNewName.addEventListener('keydown', function (e) { if (e.key === 'Enter') addOption(); });
+  elNewReason.addEventListener('keydown', function (e) { if (e.key === 'Enter') addOption(); });
+
+  /* ===== 初始化 ===== */
+  renderList();
+})();
+</script>
+</body>
+</html>
